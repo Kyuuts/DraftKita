@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Warna semantik status: latar lembut + tinta gelap */
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-ink: var(--status-pending-ink);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-rejected-ink: var(--status-rejected-ink);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-ink: var(--status-progress-ink);
+  --color-status-revision: var(--status-revision);
+  --color-status-revision-ink: var(--status-revision-ink);
+  --color-status-ready: var(--status-ready);
+  --color-status-ready-ink: var(--status-ready-ink);
+  --color-status-submitted: var(--status-submitted);
+  --color-status-submitted-ink: var(--status-submitted-ink);
+  --color-status-published: var(--status-published);
+  --color-status-published-ink: var(--status-published-ink);
+
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Kertas, tinta, dan satu aksen hijau tinta */
+  --background: #f4f1e9;
+  --foreground: #1c1a16;
+  --card: #fffdf8;
+  --card-foreground: #1c1a16;
+  --popover: #fffdf8;
+  --popover-foreground: #1c1a16;
+  --primary: #1d5b4a;
+  --primary-foreground: #fbfaf4;
+  --secondary: #ece8dd;
+  --secondary-foreground: #1c1a16;
+  --muted: #ede9df;
+  --muted-foreground: #6b655b;
+  --accent: #e3ece6;
+  --accent-foreground: #1d5b4a;
+  --destructive: #a33232;
+  --border: #dfdacd;
+  --input: #d5cfc0;
+  --ring: #1d5b4a;
+
+  /* Sidebar */
+  --sidebar: #efece3;
+  --sidebar-foreground: #1c1a16;
+  --sidebar-primary: #1d5b4a;
+  --sidebar-primary-foreground: #fbfaf4;
+  --sidebar-accent: #fffdf8;
+  --sidebar-accent-foreground: #1c1a16;
+  --sidebar-border: #dfdacd;
+  --sidebar-ring: #1d5b4a;
+
+  /* Chart */
+  --chart-1: #1d5b4a;
+  --chart-2: #175a63;
+  --chart-3: #443b83;
+  --chart-4: #854a1d;
+  --chart-5: #225a37;
+
+  /* Radius: 8px tombol/input, 12px kartu */
+  --radius: 0.5rem;
+
+  /* Status: latar lembut + tinta yang terbaca di atas kertas */
+  --status-pending: #f4e5be;
+  --status-pending-ink: #6b4a0c;
+  --status-rejected: #f5dcdc;
+  --status-rejected-ink: #8a2530;
+  --status-progress: #dde5f1;
+  --status-progress-ink: #274b80;
+  --status-revision: #f5e0cd;
+  --status-revision-ink: #854a1d;
+  --status-ready: #e4e0f1;
+  --status-ready-ink: #443b83;
+  --status-submitted: #d7ebed;
+  --status-submitted-ink: #175a63;
+  --status-published: #d6e8d9;
+  --status-published-ink: #225a37;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  ::selection {
+    background: #cfe0d6;
+    color: #14251f;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
