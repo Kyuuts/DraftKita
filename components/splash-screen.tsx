@@ -10,6 +10,7 @@ const LETTERS = [
   { char: "r", color: "#0F172A" },
   { char: "a", color: "#0F172A" },
   { char: "f", color: "#0F172A" },
+  { char: "t", color: "#0F172A" },
   { char: "K", color: "#1E40AF" },
   { char: "i", color: "#1E40AF" },
   { char: "t", color: "#1E40AF" },
