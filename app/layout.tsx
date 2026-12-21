@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SplashScreen } from "@/components/splash-screen";
 import "./globals.css";
 
 const sans = Geist({
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className={`${sans.variable} ${mono.variable} antialiased`}>
+        <SplashScreen />
         {children}
         <Toaster position="bottom-right" />
       </body>
