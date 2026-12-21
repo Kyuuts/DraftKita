@@ -114,7 +114,7 @@ Tandai `[x]` jika sudah selesai.
 - [x] Uji alur REJECT lalu ajukan ulang (catatan wajib, status kembali `PENDING_APPROVAL`)
 - [x] Uji poin: total di `users.points` sama dengan jumlah `point_logs` (semua user cocok; penulis +10/+100, dospem +20/+100)
 - [x] Cek build produksi (`npm run build`) tanpa error
-- [x] Deploy app ke Vercel dan sambungkan environment Supabase — proyek `kyuut-s-projects/draftkita`, URL produksi https://draftkita.vercel.app (deploy 21 Des 2026 via Vercel CLI). Env `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` terpasang untuk Production dan Preview
+- [x] Deploy app ke Vercel dan sambungkan environment Supabase — proyek `kyuut-s-projects/draftkita`, URL produksi https://draftkita.vercel.app (deploy 21 Des 2026 via Vercel CLI). Env `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` terpasang untuk Production dan Preview. Repo GitHub `Kyuuts/DraftKita` tersambung dengan Production Branch `main`, jadi push ke `main` otomatis deploy ke produksi
 - [x] Smoke test di URL produksi (21 Des 2026): `/`, `/login`, `/register` 200; halaman terproteksi (`/dashboard`, `/penulis/dashboard`, `/dospem/dashboard`, `/poin`) redirect 307 ke `/login`; login penulis → dashboard (tab Aktif/Riwayat, kartu ringkasan, detail artikel, form pengajuan + daftar dospem) tanpa error konsol; logout → `/login`; login dospem → dashboard (pengajuan masuk, tab, detail artikel) tanpa error konsol; splash DraftKita tampil lalu fade-out. Tidak ada data uji yang dibuat di produksi
 
 ---
