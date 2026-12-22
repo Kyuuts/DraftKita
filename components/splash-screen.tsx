@@ -6,16 +6,19 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 const STORAGE_KEY = "hasSeenSplash";
 
 const LETTERS = [
-  { char: "D", color: "#0F172A" },
-  { char: "r", color: "#0F172A" },
-  { char: "a", color: "#0F172A" },
-  { char: "f", color: "#0F172A" },
-  { char: "t", color: "#0F172A" },
-  { char: "K", color: "#1E40AF" },
-  { char: "i", color: "#1E40AF" },
-  { char: "t", color: "#1E40AF" },
-  { char: "a", color: "#1E40AF" },
+  { char: "D", color: "#1C1A16" },
+  { char: "r", color: "#1C1A16" },
+  { char: "a", color: "#1C1A16" },
+  { char: "f", color: "#1C1A16" },
+  { char: "t", color: "#1C1A16" },
+  { char: "K", color: "#1D5B4A" },
+  { char: "i", color: "#1D5B4A" },
+  { char: "t", color: "#1D5B4A" },
+  { char: "a", color: "#1D5B4A" },
 ];
+
+// Tampil sekitar 2,6 detik, lalu memudar 0,4 detik.
+const VISIBLE_MS = 2600;
 
 const containerVariants: Variants = {
   hidden: {},
@@ -44,7 +47,7 @@ export function SplashScreen() {
 
   useEffect(() => {
     if (!visible) return;
-    const fadeTimer = window.setTimeout(() => setVisible(false), 1800);
+    const fadeTimer = window.setTimeout(() => setVisible(false), VISIBLE_MS);
     return () => window.clearTimeout(fadeTimer);
   }, [visible]);
 
@@ -55,9 +58,9 @@ export function SplashScreen() {
           key="splash"
           role="status"
           aria-label="DraftKita"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F8FAFC]"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F4F1E9]"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.35, ease: "easeOut" } }}
+          exit={{ opacity: 0, transition: { duration: 0.4, ease: "easeOut" } }}
         >
           <motion.div
             className="flex items-end text-5xl font-bold tracking-tight sm:text-6xl"
@@ -81,17 +84,17 @@ export function SplashScreen() {
             className="mt-5 flex flex-col items-center gap-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.05, duration: 0.35 }}
+            transition={{ delay: 1.15, duration: 0.35 }}
           >
-            <div className="h-[3px] w-48 overflow-hidden rounded-full bg-[#E2E8F0] sm:w-60">
+            <div className="h-[3px] w-48 overflow-hidden rounded-full bg-[#DFDACD] sm:w-60">
               <motion.div
-                className="h-full w-full origin-left rounded-full bg-[#1E40AF]"
+                className="h-full w-full origin-left rounded-full bg-[#1D5B4A]"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ delay: 1.05, duration: 0.65, ease: "easeInOut" }}
+                transition={{ delay: 1.15, duration: 0.9, ease: "easeInOut" }}
               />
             </div>
-            <p className="text-[11px] font-medium tracking-[0.22em] text-[#64748B]">
+            <p className="text-[11px] font-medium tracking-[0.22em] text-[#6B655B]">
               MONITORING BIMBINGAN ARTIKEL
             </p>
           </motion.div>
