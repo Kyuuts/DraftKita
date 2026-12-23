@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { canPerform, nextStatus, type ArticleAction } from "@/lib/state-machine";
 import {
+  acceptTitleSchema,
   articleIdParamsSchema,
   publishFinalSchema,
   publishProgressSchema,
   rejectArticleSchema,
-  resubmitArticleSchema,
   statusActionSchema,
 } from "@/lib/validators";
 import type { ArticleStatus, PublishSubstatus, UserRole } from "@/types";
@@ -16,6 +16,8 @@ interface ArticleRow {
   author_id: string;
   supervisor_id: string;
   status: ArticleStatus;
+  title: string | null;
+  title_source: string | null;
 }
 
 // POST /api/articles/[id]/status: transisi status lewat state machine + fungsi SQL.
@@ -62,6 +64,7 @@ export async function POST(
       | {
           action?: string;
           note?: string;
+          title?: string;
           supervisor_id?: string;
           journal_target?: string;
           substatus?: string;
@@ -77,7 +80,7 @@ export async function POST(
 
     const { data: articleData } = await admin
       .from("articles")
-      .select("id, author_id, supervisor_id, status")
+      .select("id, author_id, supervisor_id, status, title, title_source")
       .eq("id", id)
       .maybeSingle();
 
@@ -105,6 +108,24 @@ export async function POST(
     }
 
     let note: string | null = null;
+    let title: string | null = null;
+    let titleSource: string | null = null;
+
+    if (action === "accept_title") {
+      const parsed = acceptTitleSchema.safeParse({ title: body?.title });
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: parsed.error.issues[0]?.message ?? "Judul tidak valid." },
+          { status: 400 },
+        );
+      }
+      title = parsed.data.title;
+      // Judul baru atau judul kosong diisi dospem. Judul yang sama tetap milik penulis.
+      titleSource =
+        article.title === null || article.title !== title
+          ? "dospem"
+          : (article.title_source ?? "penulis");
+    }
 
     if (action === "reject_title") {
       const parsed = rejectArticleSchema.safeParse({ note: body?.note });
@@ -155,54 +176,6 @@ export async function POST(
       substatus = "PUBLISHED";
     }
 
-    let newSupervisorId: string | null = null;
-    if (action === "resubmit") {
-      const parsed = resubmitArticleSchema.safeParse({
-        supervisor_id: body?.supervisor_id,
-      });
-      if (!parsed.success) {
-        return NextResponse.json(
-          { error: parsed.error.issues[0]?.message ?? "Dospem tidak valid." },
-          { status: 400 },
-        );
-      }
-      newSupervisorId = parsed.data.supervisor_id;
-
-      if (newSupervisorId === user.id) {
-        return NextResponse.json(
-          { error: "Anda tidak bisa memilih diri sendiri sebagai dospem." },
-          { status: 400 },
-        );
-      }
-
-      const { data: supervisor } = await admin
-        .from("users")
-        .select("id, role")
-        .eq("id", newSupervisorId)
-        .maybeSingle();
-
-      if (!supervisor || supervisor.role !== "dospem") {
-        return NextResponse.json(
-          { error: "Dosen pembimbing tidak ditemukan." },
-          { status: 400 },
-        );
-      }
-
-      // Pindah dospem jika dipilih dospem lain. Kembalikan jika transisi gagal.
-      if (newSupervisorId !== article.supervisor_id) {
-        const { error: updateError } = await admin
-          .from("articles")
-          .update({ supervisor_id: newSupervisorId })
-          .eq("id", article.id);
-        if (updateError) {
-          return NextResponse.json(
-            { error: "Gagal memindahkan dospem. Coba lagi." },
-            { status: 500 },
-          );
-        }
-      }
-    }
-
     const { data: ok, error: rpcError } = await admin.rpc("transition_article_status", {
       p_article_id: article.id,
       p_actor_id: user.id,
@@ -211,15 +184,11 @@ export async function POST(
       p_journal_target: journalTarget,
       p_substatus: substatus,
       p_doi_link: doiLink,
+      p_title: title,
+      p_title_source: titleSource,
     });
 
     if (rpcError || ok !== true) {
-      if (newSupervisorId && newSupervisorId !== article.supervisor_id) {
-        await admin
-          .from("articles")
-          .update({ supervisor_id: article.supervisor_id })
-          .eq("id", article.id);
-      }
       return NextResponse.json(
         { error: "Gagal mengubah status artikel. Muat ulang lalu coba lagi." },
         { status: 409 },

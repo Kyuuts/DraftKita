@@ -26,7 +26,8 @@ interface ArticleDetail {
   id: string;
   author_id: string;
   supervisor_id: string;
-  title: string;
+  title: string | null;
+  title_source: string | null;
   status: ArticleStatus;
   theory_summary: string;
   journal_target: string | null;
@@ -111,7 +112,7 @@ export default async function ArticleRoomPage({
   const { data, error: articleError } = await supabase
     .from("articles")
     .select(
-      "id, author_id, supervisor_id, title, status, theory_summary, journal_target, publish_substatus, doi_link, created_at, author:users!articles_author_id_fkey(name), supervisor:users!articles_supervisor_id_fkey(name)",
+      "id, author_id, supervisor_id, title, title_source, status, theory_summary, journal_target, publish_substatus, doi_link, created_at, author:users!articles_author_id_fkey(name), supervisor:users!articles_supervisor_id_fkey(name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -268,7 +269,9 @@ export default async function ArticleRoomPage({
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] leading-tight font-medium tracking-tight">{article.title}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-tight">
+          {article.title ?? "Judul belum ditentukan"}
+        </h1>
         <StatusBadge status={article.status} />
       </div>
       {/* Setiap bagian meta utuh; di HP boleh turun baris tanpa memotong tanggal. */}
@@ -278,6 +281,7 @@ export default async function ArticleRoomPage({
         <span className="whitespace-nowrap">
           Diajukan <span className="font-mono">{formatDate(article.created_at)}</span>
         </span>
+        {article.title_source === "dospem" && <span>Judul dari dospem</span>}
         <span className="sm:ml-auto">
           <PointBadge points={user.points} />
         </span>

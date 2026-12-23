@@ -13,19 +13,44 @@ export const registerSchema = z.object({
   role: z.enum(["penulis", "dospem"], "Pilih role"),
 });
 
-export const newArticleSchema = z.object({
-  supervisor_id: z.guid("Pilih dosen pembimbing"),
-  title: z
-    .string()
-    .trim()
-    .min(5, "Judul minimal 5 karakter")
-    .max(300, "Judul terlalu panjang"),
-  theory_summary: z
-    .string()
-    .trim()
-    .min(10, "Ringkasan teori minimal 10 karakter")
-    .max(5000, "Ringkasan terlalu panjang"),
-});
+// Judul wajib diisi, kecuali penulis memilih minta arahan dospem.
+const titleSchema = z
+  .string()
+  .trim()
+  .min(5, "Judul minimal 5 karakter")
+  .max(300, "Judul terlalu panjang");
+
+const optionalTitleSchema = z.string().trim().max(300, "Judul terlalu panjang");
+
+const theorySummarySchema = z
+  .string()
+  .trim()
+  .min(10, "Ringkasan teori minimal 10 karakter")
+  .max(5000, "Ringkasan terlalu panjang");
+
+function refineTitle(
+  value: { request_supervisor_title: boolean; title: string },
+  ctx: z.RefinementCtx,
+) {
+  if (value.request_supervisor_title) return;
+  const parsed = titleSchema.safeParse(value.title);
+  if (!parsed.success) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["title"],
+      message: parsed.error.issues[0]?.message ?? "Judul tidak valid",
+    });
+  }
+}
+
+export const newArticleSchema = z
+  .object({
+    supervisor_id: z.guid("Pilih dosen pembimbing"),
+    request_supervisor_title: z.boolean(),
+    title: optionalTitleSchema,
+    theory_summary: theorySummarySchema,
+  })
+  .superRefine(refineTitle);
 
 export const rejectArticleSchema = z.object({
   note: z
@@ -35,9 +60,17 @@ export const rejectArticleSchema = z.object({
     .max(1000, "Catatan terlalu panjang"),
 });
 
-export const resubmitArticleSchema = z.object({
-  supervisor_id: z.guid("Pilih dosen pembimbing"),
-});
+// Dospem wajib punya judul final saat ACC (dari penulis atau diisi dospem).
+export const acceptTitleSchema = z.object({ title: titleSchema });
+
+export const resubmitArticleSchema = z
+  .object({
+    supervisor_id: z.guid("Pilih dosen pembimbing"),
+    request_supervisor_title: z.boolean(),
+    title: optionalTitleSchema,
+    theory_summary: theorySummarySchema,
+  })
+  .superRefine(refineTitle);
 
 // Catatan versi: feedback wajib minimal 3 karakter, draft opsional.
 export function versionNotesSchema(type: VersionType) {
@@ -98,10 +131,10 @@ export const sourceParamsSchema = z.object({
 });
 
 // Aksi transisi status yang sah. Harus sama dengan ArticleAction di state machine.
+// Ajukan ulang punya route sendiri karena bisa mengunggah file baru.
 export const statusActionSchema = z.enum([
   "accept_title",
   "reject_title",
-  "resubmit",
   "recommend_publish",
   "approve_publish",
   "update_progress",
@@ -112,6 +145,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type NewArticleInput = z.infer<typeof newArticleSchema>;
 export type RejectArticleInput = z.infer<typeof rejectArticleSchema>;
+export type AcceptTitleInput = z.infer<typeof acceptTitleSchema>;
 export type ResubmitArticleInput = z.infer<typeof resubmitArticleSchema>;
 export type NewSourceInput = z.infer<typeof newSourceSchema>;
 export type PublishProgressInput = z.infer<typeof publishProgressSchema>;

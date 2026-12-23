@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Ruang Bimbingan · DraftKita" };
 
 interface ArticleDetail {
   id: string;
-  title: string;
+  title: string | null;
   status: ArticleStatus;
   theory_summary: string;
   supervisor_note: string | null;
@@ -101,7 +101,9 @@ export default async function DospemArticlePage({
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] leading-tight font-medium tracking-tight">{article.title}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-tight">
+          {article.title ?? "Judul belum ditentukan"}
+        </h1>
         <StatusBadge status={article.status} />
       </div>
 
@@ -184,11 +186,12 @@ export default async function DospemArticlePage({
         <CardHeader>
           <CardTitle>Tinjau Pengajuan</CardTitle>
           <CardDescription>
-            ACC untuk membuka ruang bimbingan (+10 poin penulis), atau tolak dengan catatan.
+            Periksa judul, lalu ACC untuk membuka ruang bimbingan (+10 poin penulis),
+            atau tolak dengan catatan.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ApprovalActions articleId={article.id} />
+          <ApprovalActions articleId={article.id} defaultTitle={article.title ?? ""} />
         </CardContent>
       </Card>
     </main>

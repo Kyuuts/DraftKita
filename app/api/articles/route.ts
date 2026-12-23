@@ -42,7 +42,8 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const parsed = newArticleSchema.safeParse({
       supervisor_id: form.get("supervisor_id"),
-      title: form.get("title"),
+      request_supervisor_title: form.get("request_supervisor_title") === "true",
+      title: form.get("title") ?? "",
       theory_summary: form.get("theory_summary"),
     });
 
@@ -53,7 +54,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { supervisor_id, title, theory_summary } = parsed.data;
+    const { supervisor_id, request_supervisor_title, title, theory_summary } = parsed.data;
+    // Judul kosong = penulis minta arahan dospem.
+    const finalTitle = request_supervisor_title ? null : title;
 
     if (supervisor_id === user.id) {
       return NextResponse.json(
@@ -103,7 +106,8 @@ export async function POST(request: Request) {
       .insert({
         author_id: user.id,
         supervisor_id,
-        title,
+        title: finalTitle,
+        title_source: finalTitle ? "penulis" : null,
         theory_summary,
       })
       .select("id")

@@ -45,8 +45,8 @@ export default async function PengajuanBaruPage({
         Ajukan Artikel
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Isi judul, ringkasan teori, dan unggah proposal awal. Dospem akan meninjau
-        pengajuan Anda.
+        Isi ringkasan teori dan unggah proposal awal. Judul boleh dikosongkan jika
+        Anda minta arahan dospem. Dospem akan meninjau pengajuan Anda.
       </p>
 
       <div className="mt-6 max-w-2xl">

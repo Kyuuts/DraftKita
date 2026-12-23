@@ -5,20 +5,40 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { rejectArticleSchema } from "@/lib/validators";
+import { acceptTitleSchema, rejectArticleSchema } from "@/lib/validators";
 
 type Busy = "accept_title" | "reject_title" | null;
 
-export function ApprovalActions({ articleId }: { articleId: string }) {
+export function ApprovalActions({
+  articleId,
+  defaultTitle,
+}: {
+  articleId: string;
+  defaultTitle: string;
+}) {
   const router = useRouter();
+  const [title, setTitle] = useState(defaultTitle);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
 
   async function send(action: "accept_title" | "reject_title") {
     let bodyNote: string | null = null;
+    let bodyTitle: string | null = null;
+
+    if (action === "accept_title") {
+      const parsed = acceptTitleSchema.safeParse({ title });
+      if (!parsed.success) {
+        setTitleError(parsed.error.issues[0]?.message ?? "Judul tidak valid.");
+        return;
+      }
+      bodyTitle = parsed.data.title;
+      setTitleError(null);
+    }
 
     if (action === "reject_title") {
       const parsed = rejectArticleSchema.safeParse({ note });
@@ -35,7 +55,7 @@ export function ApprovalActions({ articleId }: { articleId: string }) {
       const res = await fetch(`/api/articles/${articleId}/status`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, note: bodyNote }),
+        body: JSON.stringify({ action, note: bodyNote, title: bodyTitle }),
       });
       const json = (await res.json().catch(() => null)) as
         | { error?: string; status?: string }
@@ -63,6 +83,23 @@ export function ApprovalActions({ articleId }: { articleId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="accept_title">Judul Artikel</Label>
+        <Input
+          id="accept_title"
+          placeholder="Judul artikel ilmiah"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={!!titleError}
+          disabled={busy !== null}
+        />
+        <p className="text-xs text-muted-foreground">
+          Judul dari penulis bisa diubah. Jika penulis meminta arahan judul, tulis judul
+          yang Anda setujui di sini. Judul wajib diisi sebelum ACC.
+        </p>
+        {titleError && <p className="text-xs text-destructive">{titleError}</p>}
+      </div>
+
       <div className="flex flex-col gap-2">
         <Label htmlFor="reject_note">Catatan Penolakan</Label>
         <Textarea

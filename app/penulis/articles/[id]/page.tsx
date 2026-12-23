@@ -20,7 +20,8 @@ interface DospemOption {
 
 interface ArticleDetail {
   id: string;
-  title: string;
+  title: string | null;
+  theory_summary: string;
   status: ArticleStatus;
   supervisor_id: string;
   supervisor_note: string | null;
@@ -39,7 +40,7 @@ export default async function PenulisArticlePage({
   const { data, error: articleError } = await supabase
     .from("articles")
     .select(
-      "id, title, status, supervisor_id, supervisor_note, supervisor:users!articles_supervisor_id_fkey(name)",
+      "id, title, theory_summary, status, supervisor_id, supervisor_note, supervisor:users!articles_supervisor_id_fkey(name)",
     )
     .eq("id", id)
     .eq("author_id", user.id)
@@ -80,7 +81,9 @@ export default async function PenulisArticlePage({
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] leading-tight font-medium tracking-tight">{article.title}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-tight">
+          {article.title ?? "Judul belum ditentukan"}
+        </h1>
         <StatusBadge status={article.status} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -106,7 +109,8 @@ export default async function PenulisArticlePage({
         <CardHeader>
           <CardTitle>Ajukan Ulang</CardTitle>
           <CardDescription>
-            Pilih dospem yang sama atau dospem lain untuk meninjau ulang pengajuan.
+            Perbaiki judul, ringkasan, dan file bila perlu. Lalu pilih dospem yang sama
+            atau dospem lain untuk meninjau ulang pengajuan.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -127,6 +131,8 @@ export default async function PenulisArticlePage({
               articleId={article.id}
               dospemList={dospemList}
               defaultSupervisor={article.supervisor_id}
+              defaultTitle={article.title ?? ""}
+              defaultTheory={article.theory_summary}
             />
           )}
         </CardContent>

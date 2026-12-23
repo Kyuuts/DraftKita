@@ -1,13 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { selectClassName } from "@/components/ui/input";
+import { Input, selectClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { resubmitArticleSchema } from "@/lib/validators";
+import { Textarea } from "@/components/ui/textarea";
+import { FILE_ACCEPT, formatFileSize, isAllowedFile } from "@/lib/upload";
+import { resubmitArticleSchema, type ResubmitArticleInput } from "@/lib/validators";
 
 interface DospemOption {
   id: string;
@@ -19,32 +23,62 @@ export function ResubmitForm({
   articleId,
   dospemList,
   defaultSupervisor,
+  defaultTitle,
+  defaultTheory,
 }: {
   articleId: string;
   dospemList: DospemOption[];
   defaultSupervisor: string;
+  defaultTitle: string;
+  defaultTheory: string;
 }) {
   const router = useRouter();
-  const [supervisorId, setSupervisorId] = useState(defaultSupervisor);
-  const [error, setError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [requestSupervisorTitle, setRequestSupervisorTitle] = useState(!defaultTitle);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<ResubmitArticleInput>({
+    resolver: zodResolver(resubmitArticleSchema),
+    defaultValues: {
+      supervisor_id: defaultSupervisor,
+      request_supervisor_title: !defaultTitle,
+      title: defaultTitle,
+      theory_summary: defaultTheory,
+    },
+  });
 
-    const parsed = resubmitArticleSchema.safeParse({ supervisor_id: supervisorId });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Dospem tidak valid.");
+  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0] ?? null;
+    if (picked && !isAllowedFile(picked)) {
+      setFile(null);
+      setFileError("File harus PDF, DOC, atau DOCX maksimal 10 MB.");
+      if (fileInput.current) fileInput.current.value = "";
       return;
     }
-    setError(null);
+    setFileError(null);
+    setFile(picked);
+  }
+
+  async function onSubmit(values: ResubmitArticleInput) {
     setLoading(true);
+    const body = new FormData();
+    body.set("supervisor_id", values.supervisor_id);
+    body.set("request_supervisor_title", String(values.request_supervisor_title));
+    body.set("title", values.request_supervisor_title ? "" : values.title);
+    body.set("theory_summary", values.theory_summary);
+    if (file) body.set("file", file);
 
     try {
-      const res = await fetch(`/api/articles/${articleId}/status`, {
+      const res = await fetch(`/api/articles/${articleId}/resubmit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "resubmit", supervisor_id: parsed.data.supervisor_id }),
+        body,
       });
       const json = (await res.json().catch(() => null)) as
         | { error?: string }
@@ -66,16 +100,15 @@ export function ResubmitForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="resubmit_supervisor">Dosen Pembimbing</Label>
         <select
           id="resubmit_supervisor"
           className={selectClassName}
-          aria-invalid={!!error}
-          value={supervisorId}
-          onChange={(e) => setSupervisorId(e.target.value)}
+          aria-invalid={!!errors.supervisor_id}
           disabled={loading}
+          {...register("supervisor_id")}
         >
           <option value="">Pilih dospem</option>
           {dospemList.map((d) => (
@@ -87,7 +120,83 @@ export function ResubmitForm({
         <p className="text-xs text-muted-foreground">
           Ajukan ulang ke dospem yang sama atau pilih dospem lain.
         </p>
-        {error && <p className="text-xs text-destructive">{error}</p>}
+        {errors.supervisor_id && (
+          <p className="text-xs text-destructive">{errors.supervisor_id.message}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="resubmit_theory">Ringkasan Teori / Latar Belakang</Label>
+        <Textarea
+          id="resubmit_theory"
+          rows={6}
+          placeholder="Gambaran besar penelitian: teori utama, masalah, dan tujuan artikel"
+          aria-invalid={!!errors.theory_summary}
+          disabled={loading}
+          {...register("theory_summary")}
+        />
+        {errors.theory_summary && (
+          <p className="text-xs text-destructive">{errors.theory_summary.message}</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="resubmit_title">Judul Artikel</Label>
+          <Input
+            id="resubmit_title"
+            placeholder="Judul artikel ilmiah"
+            aria-invalid={!!errors.title}
+            disabled={requestSupervisorTitle || loading}
+            {...register("title")}
+          />
+          {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+        </div>
+        <label className="flex items-start gap-2.5 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-primary"
+            checked={requestSupervisorTitle}
+            disabled={loading}
+            onChange={(e) => {
+              setRequestSupervisorTitle(e.target.checked);
+              setValue("request_supervisor_title", e.target.checked, {
+                shouldValidate: true,
+              });
+            }}
+          />
+          <span>
+            Judul belum ditentukan — minta arahan dospem
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Kosongkan judul. Dospem akan mengisi judul saat ACC.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="resubmit_file">Ganti File Proposal (opsional)</Label>
+        <Input
+          id="resubmit_file"
+          ref={fileInput}
+          type="file"
+          accept={FILE_ACCEPT}
+          aria-invalid={!!fileError}
+          disabled={loading}
+          onChange={onFileChange}
+        />
+        <p className="text-xs text-muted-foreground">
+          Format PDF, DOC, atau DOCX. Maksimal 10 MB. Jika kosong, file proposal lama
+          tetap dipakai.
+        </p>
+        {file && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <FileText className="size-3.5" strokeWidth={1.5} />
+            <span className="truncate font-medium text-foreground">{file.name}</span>
+            <span className="font-mono">{formatFileSize(file.size)}</span>
+          </p>
+        )}
+        {fileError && <p className="text-xs text-destructive">{fileError}</p>}
       </div>
 
       <Button type="submit" size="lg" className="w-full sm:w-auto sm:self-end" disabled={loading}>

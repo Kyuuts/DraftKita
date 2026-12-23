@@ -17,7 +17,7 @@ interface PointLogRow {
   reason: string;
   amount: number;
   created_at: string;
-  article: { title: string } | null;
+  article: { title: string | null } | null;
 }
 
 export default async function RiwayatPoinPage() {
@@ -93,7 +93,11 @@ export default async function RiwayatPoinPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{pointReasonLabel(log.reason)}</p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                      <span className="line-clamp-1">{log.article?.title ?? "Artikel tidak tersedia"}</span>
+                      <span className="line-clamp-1">
+                        {log.article
+                          ? (log.article.title ?? "Judul belum ditentukan")
+                          : "Artikel tidak tersedia"}
+                      </span>
                       <span aria-hidden>·</span>
                       <span className="font-mono">{formatDateTime(log.created_at)}</span>
                     </p>
@@ -102,7 +106,7 @@ export default async function RiwayatPoinPage() {
                     <PointBadge points={log.amount} signed />
                     <Link
                       href={`/articles/${log.article_id}`}
-                      aria-label={`Lihat artikel ${log.article?.title ?? ""}`}
+                      aria-label={`Lihat artikel ${log.article?.title ?? "tanpa judul"}`}
                       className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       <ArrowUpRight className="size-4" strokeWidth={1.5} />

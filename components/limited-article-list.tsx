@@ -10,7 +10,7 @@ import type { ArticleStatus } from "@/types";
 
 export interface ArticleRow {
   id: string;
-  title: string;
+  title: string | null;
   status: ArticleStatus;
   updated_at: string;
   published_at?: string | null;
@@ -75,7 +75,7 @@ export function LimitedArticleList({
                   href={`${hrefBase}/${a.id}`}
                   className="font-medium leading-snug underline-offset-4 hover:text-primary hover:underline"
                 >
-                  {a.title}
+                  {a.title ?? "Judul belum ditentukan"}
                 </Link>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   <span>
@@ -91,7 +91,7 @@ export function LimitedArticleList({
                 <StatusBadge status={a.status} />
                 <Link
                   href={`${hrefBase}/${a.id}`}
-                  aria-label={`Buka ${a.title}`}
+                  aria-label={`Buka ${a.title ?? "artikel"}`}
                   className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <ArrowUpRight className="size-4" strokeWidth={1.5} />

@@ -32,14 +32,21 @@ export function PengajuanForm({
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [requestSupervisorTitle, setRequestSupervisorTitle] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<NewArticleInput>({
     resolver: zodResolver(newArticleSchema),
-    defaultValues: { supervisor_id: defaultSupervisor },
+    defaultValues: {
+      supervisor_id: defaultSupervisor,
+      request_supervisor_title: false,
+      title: "",
+      theory_summary: "",
+    },
   });
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -63,7 +70,8 @@ export function PengajuanForm({
     setLoading(true);
     const body = new FormData();
     body.set("supervisor_id", values.supervisor_id);
-    body.set("title", values.title);
+    body.set("request_supervisor_title", String(values.request_supervisor_title));
+    body.set("title", values.request_supervisor_title ? "" : values.title);
     body.set("theory_summary", values.theory_summary);
     body.set("file", file);
 
@@ -119,28 +127,53 @@ export function PengajuanForm({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="title">Judul Artikel</Label>
-            <Input
-              id="title"
-              placeholder="Judul artikel ilmiah"
-              aria-invalid={!!errors.title}
-              {...register("title")}
-            />
-            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
-          </div>
-
-          <div className="flex flex-col gap-2">
             <Label htmlFor="theory_summary">Ringkasan Teori / Latar Belakang</Label>
             <Textarea
               id="theory_summary"
               rows={6}
-              placeholder="Teori utama, masalah, dan tujuan artikel"
+              placeholder="Gambaran besar penelitian: teori utama, masalah, dan tujuan artikel"
               aria-invalid={!!errors.theory_summary}
               {...register("theory_summary")}
             />
             {errors.theory_summary && (
               <p className="text-xs text-destructive">{errors.theory_summary.message}</p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="title">Judul Artikel</Label>
+              <Input
+                id="title"
+                placeholder="Judul artikel ilmiah"
+                aria-invalid={!!errors.title}
+                disabled={requestSupervisorTitle || loading}
+                {...register("title")}
+              />
+              {errors.title && (
+                <p className="text-xs text-destructive">{errors.title.message}</p>
+              )}
+            </div>
+            <label className="flex items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-primary"
+                checked={requestSupervisorTitle}
+                disabled={loading}
+                onChange={(e) => {
+                  setRequestSupervisorTitle(e.target.checked);
+                  setValue("request_supervisor_title", e.target.checked, {
+                    shouldValidate: true,
+                  });
+                }}
+              />
+              <span>
+                Judul belum ditentukan — minta arahan dospem
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Kosongkan judul. Dospem akan mengisi judul saat ACC.
+                </span>
+              </span>
+            </label>
           </div>
 
           <div className="flex flex-col gap-2">
