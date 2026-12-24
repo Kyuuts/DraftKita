@@ -296,7 +296,9 @@ export default async function ArticleRoomPage({
           timeline={
             /* Di HP: aksi upload di atas timeline. Di laptop: timeline kiri, aksi + teori kanan. */
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-              <Card className="lg:col-start-2 lg:row-start-1">
+              {/* Kartu aksi menempel di kanan saat timeline panjang digulir. */}
+              <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+              <Card className="lg:sticky lg:top-6">
                 <CardHeader>
                   <CardTitle>
                     {uploadCopy?.title ?? (showApprove ? "Rekomendasi Publish" : "Langkah berikutnya")}
@@ -343,6 +345,7 @@ export default async function ArticleRoomPage({
                   )}
                 </CardContent>
               </Card>
+              </div>
 
               <Card className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
                 <CardHeader>
@@ -354,7 +357,7 @@ export default async function ArticleRoomPage({
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-start-2 lg:row-start-2 lg:self-start">
+              <Card className="lg:col-start-1 lg:row-start-3 lg:self-start">
                 <CardHeader>
                   <CardTitle>Ringkasan Teori</CardTitle>
                 </CardHeader>
@@ -365,7 +368,7 @@ export default async function ArticleRoomPage({
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-start-1 lg:row-start-3 lg:self-start">
+              <Card className="lg:col-start-1 lg:row-start-4 lg:self-start">
                 <CardHeader>
                   <CardTitle>Poin Artikel Ini</CardTitle>
                   <CardDescription>

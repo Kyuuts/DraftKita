@@ -68,7 +68,7 @@ export function LimitedArticleList({
           return (
             <li
               key={a.id}
-              className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
                 <Link

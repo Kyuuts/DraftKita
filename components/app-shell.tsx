@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Coins, LayoutDashboard, Menu, PlusCircle, Search } from "lucide-react";
+import { BackToTop } from "@/components/back-to-top";
 import { Brand } from "@/components/brand";
 import { LogoutButton } from "@/components/logout-button";
 import { PointBadge } from "@/components/point-badge";
@@ -120,6 +121,8 @@ export function AppShell({
       <div className="md:pl-60">
         <div className="mx-auto w-full max-w-5xl px-4 py-8 lg:px-10">{children}</div>
       </div>
+
+      <BackToTop />
     </div>
   );
 }

@@ -88,7 +88,7 @@ export default async function RiwayatPoinPage() {
               {logs.map((log) => (
                 <li
                   key={log.id}
-                  className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{pointReasonLabel(log.reason)}</p>

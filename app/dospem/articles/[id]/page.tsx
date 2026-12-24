@@ -131,11 +131,11 @@ export default async function DospemArticlePage({
                 Belum ada file yang diunggah.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
+              <ul className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border">
                 {files.map((f) => (
                   <li
                     key={f.id}
-                    className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-start gap-2.5">
                       <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
